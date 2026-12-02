@@ -21,6 +21,8 @@ def snapshot(root):
         if path.is_file():
             with path.open('rb') as source:
                 files[path.relative_to(root).as_posix()] = hashlib.file_digest(source, 'sha256').hexdigest()
+        elif not path.is_dir():
+            raise ValueError(f'unsupported evidence entry: {path.relative_to(root).as_posix()}')
     return files
 
 
