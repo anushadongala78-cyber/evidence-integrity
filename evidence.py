@@ -37,6 +37,15 @@ def changes(expected, current):
     }
 
 
+def unique_manifest_entries(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate manifest entry")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest='mode', required=True)
@@ -52,7 +61,7 @@ def main():
         if args.mode == 'snapshot':
             print(json.dumps(current, indent=2))
             return 0
-        result = changes(json.loads(args.manifest.read_text(encoding='utf-8-sig')), current)
+        result = changes(json.loads(args.manifest.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_manifest_entries), current)
         print(json.dumps(result, indent=2))
         return int(any(result.values()))
     except (OSError, ValueError) as error:
