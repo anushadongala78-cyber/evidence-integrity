@@ -4,11 +4,13 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import stat
 import sys
 
 
 def is_link(path):
-    return path.is_symlink() or getattr(path, 'is_junction', lambda: False)()
+    attributes = getattr(path.lstat(), 'st_file_attributes', 0)
+    return path.is_symlink() or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
 def snapshot(root):
