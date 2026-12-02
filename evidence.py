@@ -24,10 +24,16 @@ def snapshot(root):
     return files
 
 
+def valid_manifest_path(path):
+    return (isinstance(path, str) and "\\" not in path and ":" not in path and "\x00" not in path
+            and all(part not in {"", ".", ".."} for part in path.split("/")))
+
+
 def changes(expected, current):
     if not isinstance(expected, dict) or any(
-        not isinstance(value, str) or len(value) != 64 or any(char not in '0123456789abcdef' for char in value)
-        for value in expected.values()
+        not valid_manifest_path(path) or not isinstance(value, str) or len(value) != 64
+        or any(char not in '0123456789abcdef' for char in value)
+        for path, value in expected.items()
     ):
         raise ValueError('invalid manifest')
     return {
